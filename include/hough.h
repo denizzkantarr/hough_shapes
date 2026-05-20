@@ -4,38 +4,41 @@
 #include <opencv2/opencv.hpp>
 #include <vector>
 
-// Line in Hessian normal form: x*cos(theta) + y*sin(theta) = rho.
-struct HoughLine {
-    double rho;     // Distance from origin (pixels).
-    double theta;   // Angle in radians.
-    int votes;      // Accumulator votes.
+// Bir çizgiyi Hessian Normal Form'da temsil eder: x*cos(theta) + y*sin(theta) = rho
+struct HoughLine
+{
+    double rho;   // orijinden uzaklık (piksel)
+    double theta; // radyan cinsinden açı
+    int votes;    // accumulator'da aldığı oy sayısı
 };
 
-// Hough transform parameters.
-struct HoughParams {
+// Hough Transform parametrelerini tutan yapı
+struct HoughParams
+{
     double theta_step_deg = 1.0;
     double rho_step = 1.0;
-    int threshold = 80;               // Fixed threshold (or adaptive upper bound).
+    int threshold = 80; // sabit eşik (adaptive kapalıysa kullanılır)
     int nms_neighborhood = 10;
-    bool use_adaptive = true;
-    double adaptive_ratio = 0.4;      // Fraction of max votes.
-    int adaptive_min_threshold = 20;  // Adaptive lower bound.
+    bool use_adaptive = true;    //  adaptive threshold aç/kapa
+    double adaptive_ratio = 0.4; //  max oyun %40'ı eşik olur
 };
 
-// Builds the Hough accumulator from edge pixels.
-cv::Mat computeAccumulator(const cv::Mat& edges, const HoughParams& params,
-                           int& rho_max);
+// ---- Ana fonksiyonlar (hough.cpp içinde implemente edilecek) ----
 
-// Extracts line peaks using threshold + NMS.
-std::vector<HoughLine> extractPeaks(const cv::Mat& accumulator,
-                                    const HoughParams& params, int rho_max);
+// 1. Edge görüntüsünden accumulator array oluşturur (voting)
+cv::Mat computeAccumulator(const cv::Mat &edges, const HoughParams &params,
+                           int &rho_max);
 
-// Full Hough pipeline: edges -> lines.
-std::vector<HoughLine> houghTransform(const cv::Mat& edges,
-                                      const HoughParams& params);
+// 2. Accumulator'dan peak'leri (çizgileri) çıkarır (threshold + NMS)
+std::vector<HoughLine> extractPeaks(const cv::Mat &accumulator,
+                                    const HoughParams &params, int rho_max);
 
-// Draws detected lines on an image.
-void drawLines(cv::Mat& image, const std::vector<HoughLine>& lines,
-               const cv::Scalar& color = cv::Scalar(0, 0, 255));
+// 3. Tüm pipeline: edges -> lines
+std::vector<HoughLine> houghTransform(const cv::Mat &edges,
+                                      const HoughParams &params);
+
+// 4. Bulunan çizgileri görüntü üzerine çizer (görselleştirme)
+void drawLines(cv::Mat &image, const std::vector<HoughLine> &lines,
+               const cv::Scalar &color = cv::Scalar(0, 0, 255));
 
 #endif // HOUGH_H
