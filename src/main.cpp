@@ -10,20 +10,26 @@
 
 namespace fs = std::filesystem;
 
-static cv::Mat addSaltPepperNoise(const cv::Mat& input, double noise_ratio, std::mt19937& rng)
+static cv::Mat addSaltPepperNoise(const cv::Mat &input, double noise_ratio, std::mt19937 &rng)
 {
     cv::Mat noisy = input.clone();
     std::uniform_real_distribution<double> dist01(0.0, 1.0);
 
-    for (int y = 0; y < noisy.rows; y++) {
-        for (int x = 0; x < noisy.cols; x++) {
-            if (dist01(rng) < noise_ratio) {
+    for (int y = 0; y < noisy.rows; y++)
+    {
+        for (int x = 0; x < noisy.cols; x++)
+        {
+            if (dist01(rng) < noise_ratio)
+            {
                 // Flip binary pixel value.
-                if (noisy.channels() == 1) {
-                    uchar& p = noisy.at<uchar>(y, x);
+                if (noisy.channels() == 1)
+                {
+                    uchar &p = noisy.at<uchar>(y, x);
                     p = 255 - p;
-                } else {
-                    cv::Vec3b& p = noisy.at<cv::Vec3b>(y, x);
+                }
+                else
+                {
+                    cv::Vec3b &p = noisy.at<cv::Vec3b>(y, x);
                     p[0] = 255 - p[0];
                     p[1] = 255 - p[1];
                     p[2] = 255 - p[2];
@@ -44,44 +50,52 @@ int main()
     const std::map<std::string, std::string> classes = {
         {"triangle", "Triangle"},
         {"square", "Square"},
-        {"rectangle", "Rectangle"}
-    };
+        {"rectangle", "Rectangle"}};
 
     const int max_per_class = 100;
     const double noise_ratio = 0.01;
 
     std::mt19937 rng(42); // Reproducible random seed.
 
-    for (bool noisy_eval : {false, true}) {
+    for (bool noisy_eval : {false, true})
+    {
         std::cout << "\n=== MODE: " << (noisy_eval ? "NOISY" : "CLEAN") << " ===" << std::endl;
 
         int total = 0, correct = 0;
         std::map<std::string, std::map<std::string, int>> confusion_matrix;
 
-        for (const auto& [folder, expected] : classes) {
+        for (const auto &[folder, expected] : classes)
+        {
             std::string dir = base + folder;
             int class_total = 0, class_correct = 0;
             std::map<std::string, int> class_confusion;
 
-            if (!fs::exists(dir)) {
+            if (!fs::exists(dir))
+            {
                 std::cerr << "Folder not found: " << dir << std::endl;
                 continue;
             }
 
             std::vector<fs::path> png_files;
-            for (const auto& entry : fs::directory_iterator(dir)) {
-                if (entry.path().extension() == ".png") {
+            for (const auto &entry : fs::directory_iterator(dir))
+            {
+                if (entry.path().extension() == ".png")
+                {
                     png_files.push_back(entry.path());
                 }
             }
             std::sort(png_files.begin(), png_files.end());
 
-            for (const auto& img_path : png_files) {
-                if (class_total >= max_per_class) break;
+            for (const auto &img_path : png_files)
+            {
+                if (class_total >= max_per_class)
+                    break;
 
                 cv::Mat input = cv::imread(img_path.string());
-                if (input.empty()) continue;
-                if (noisy_eval) input = addSaltPepperNoise(input, noise_ratio, rng);
+                if (input.empty())
+                    continue;
+                if (noisy_eval)
+                    input = addSaltPepperNoise(input, noise_ratio, rng);
 
                 DetectedShape result = detectShapeFromMat(input, false);
                 std::string pred = result.type;
@@ -91,7 +105,8 @@ int main()
 
                 class_total++;
                 total++;
-                if (pred == expected) {
+                if (pred == expected)
+                {
                     class_correct++;
                     correct++;
                 }
@@ -102,7 +117,8 @@ int main()
                       << class_correct << "/" << class_total
                       << " (" << std::fixed << std::setprecision(2) << acc << "%)\n";
             std::cout << "  Predictions: ";
-            for (const auto& [pred, count] : class_confusion) {
+            for (const auto &[pred, count] : class_confusion)
+            {
                 std::cout << pred << "=" << count << "  ";
             }
             std::cout << std::endl;
@@ -113,9 +129,11 @@ int main()
                   << " (" << std::fixed << std::setprecision(2) << overall << "%)\n";
 
         std::cout << "Confusion Matrix (rows=true, cols=pred):" << std::endl;
-        for (const auto& [expected, row] : confusion_matrix) {
+        for (const auto &[expected, row] : confusion_matrix)
+        {
             std::cout << "  " << expected << " -> ";
-            for (const auto& [pred, c] : row) {
+            for (const auto &[pred, c] : row)
+            {
                 std::cout << pred << ":" << c << " ";
             }
             std::cout << std::endl;
