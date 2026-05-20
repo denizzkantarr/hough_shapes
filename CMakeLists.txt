@@ -10,7 +10,7 @@ find_package(OpenCV REQUIRED)
 include_directories(${OpenCV_INCLUDE_DIRS})
 include_directories(${CMAKE_SOURCE_DIR}/include)
 
-# Dosyalari acikca listele (yeni dosya ekleyince buraya ekle)
+# Explicit source list.
 add_executable(hough_shapes
     src/main.cpp
     src/hough.cpp
