@@ -4,28 +4,26 @@
 #include "hough.h"
 #include <vector>
 
-// Yakın çizgileri birleştirmek için eşik değerleri
+// Thresholds for line merging.
 struct MergeParams {
-    double rho_threshold = 20.0;        // piksel: bu kadar yakınsa aynı çizgi
-    double theta_threshold_deg = 10.0;  // derece: bu kadar yakınsa aynı açı
+    double rho_threshold = 20.0;       // Pixels.
+    double theta_threshold_deg = 10.0; // Degrees.
 };
 
-// Yakın (rho, theta) çizgilerini tek temsilciye indirir
+// Merges nearby (rho, theta) lines.
 std::vector<HoughLine> mergeLines(const std::vector<HoughLine>& lines,
                                   const MergeParams& params);
 
-                                  // Bir köşe noktası (iki çizginin kesişimi)
+// Vertex from two-line intersection.
 struct Vertex {
     double x, y;
 };
 
-// İki çizginin kesişim noktasını hesaplar.
-// Paralel iseler false döner.
+// Returns false for parallel lines.
 bool computeIntersection(const HoughLine& l1, const HoughLine& l2,
                          Vertex& out);
 
-// Tüm çizgi çiftlerinin geçerli kesişimlerini bulur.
-// Görüntü sınırları içindeki kesişimleri döndürür (küçük bir marj ile).
+// Finds intersections inside image bounds (with margin).
 std::vector<Vertex> findIntersections(const std::vector<HoughLine>& lines,
                                       int img_width, int img_height,
                                       double margin = 5.0);

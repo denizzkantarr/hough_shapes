@@ -1,5 +1,6 @@
 #include "hough.h"
 #include <cmath>
+#include <iostream>
 
 cv::Mat computeAccumulator(const cv::Mat &edges, const HoughParams &params,
                            int &rho_max)
@@ -53,20 +54,19 @@ std::vector<HoughLine> extractPeaks(const cv::Mat &accumulator,
     if (params.use_adaptive)
     {
         double max_val;
-        cv::minMaxLoc(accumulator, nullptr, &max_val); // en yüksek oyu bul
+        cv::minMaxLoc(accumulator, nullptr, &max_val);
         int adaptive = cvRound(max_val * params.adaptive_ratio);
-        // Çok düşük olmasın diye bir taban koy (gürültüye karşı)
-        effective_threshold = std::max(adaptive, 20);
+        // Clamp adaptive threshold to a stable range.
+        effective_threshold = std::max(adaptive, params.adaptive_min_threshold);
+        effective_threshold = std::min(effective_threshold, params.threshold);
     }
-    std::cout << "[DEBUG] effective_threshold = " << effective_threshold
-              << " (adaptive=" << params.use_adaptive << ")" << std::endl;
 
     for (int r = 0; r < num_rho; r++)
     {
         for (int t = 0; t < num_theta; t++)
         {
             int votes = accumulator.at<int>(r, t);
-            if (votes < params.threshold)
+            if (votes < effective_threshold)
                 continue;
 
             bool is_local_max = true;

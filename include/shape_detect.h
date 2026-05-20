@@ -2,24 +2,27 @@
 #define SHAPE_DETECT_H
 
 #include "line_ops.h"
+#include <opencv2/opencv.hpp>
 #include <vector>
 #include <string>
 
-// Tespit edilen bir şekil
+// Shape detection result.
 struct DetectedShape {
-    std::string type;             // "Triangle", "Square", "Rectangle", "Quadrilateral", "Unknown"
-    std::vector<Vertex> vertices; // sıralı köşeler
+    std::string type;             // Triangle, Square, Rectangle, Quadrilateral, Unknown.
+    std::vector<Vertex> vertices; // Ordered vertices.
 };
 
-// Köşeleri centroid etrafında saat yönünde sıralar
+// Sorts vertices clockwise around centroid.
 std::vector<Vertex> sortVerticesClockwise(const std::vector<Vertex>& vertices);
 
-// Sıralı köşelerden şekli sınıflandırır
+// Classifies a shape from ordered vertices.
 DetectedShape classifyShape(const std::vector<Vertex>& vertices);
 
 
-// Tüm pipeline'ı tek çağrıda çalıştırır: görüntü yolu -> tespit edilen şekil.
-// verbose=true ise ara adımları yazdırır.
+// Runs the full pipeline from image path.
 DetectedShape detectShapeFromImage(const std::string& image_path,
                                    bool verbose = false);
+
+// Runs the full pipeline from an image matrix.
+DetectedShape detectShapeFromMat(const cv::Mat& input, bool verbose = false);
 #endif // SHAPE_DETECT_H
