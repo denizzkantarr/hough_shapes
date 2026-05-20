@@ -9,3 +9,5 @@ cmake-build-*/
 *.out
 .DS_Store
 .vscode/
+.claude/
+data/shapes-dataset/
